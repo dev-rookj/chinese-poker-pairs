@@ -1,0 +1,2038 @@
+/* ==========================================================================
+   VELOUR ROYALE - CSS STYLING SYSTEM
+   ========================================================================== */
+
+/* Design Tokens & Theme Variables */
+:root {
+    --bg-darkest: #070709;
+    --bg-dark: #0f0f13;
+    --felt-color: radial-gradient(circle, #1a3322 0%, #0c1a11 70%, #060d09 100%);
+    --accent-red: #ff3344;
+    --accent-red-glow: rgba(255, 51, 68, 0.4);
+    --accent-gold: #e5c158;
+    --accent-gold-glow: rgba(229, 193, 88, 0.45);
+    --accent-cyan: #00f0ff;
+    --accent-cyan-glow: rgba(0, 240, 255, 0.4);
+    --text-light: #f3f4f6;
+    --text-muted: #9ca3af;
+    --card-width: 80px;
+    --card-height: 116px;
+    --border-radius-sm: 6px;
+    --border-radius-md: 12px;
+    --border-radius-lg: 24px;
+    --font-heading: 'Cinzel', Georgia, serif;
+    --font-body: 'Outfit', -apple-system, sans-serif;
+    --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.6);
+    --shadow-neon-gold: 0 0 5px var(--accent-gold-glow), 0 0 20px rgba(229, 193, 88, 0.15);
+    --shadow-neon-red: 0 0 5px var(--accent-red-glow), 0 0 20px rgba(255, 51, 68, 0.15);
+    --shadow-neon-cyan: 0 0 5px var(--accent-cyan-glow), 0 0 20px rgba(0, 240, 255, 0.15);
+    --transition-speed: 0.3s;
+}
+
+/* Reset and Base Styles */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background-color: var(--bg-darkest);
+    color: var(--text-light);
+    font-family: var(--font-body);
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    user-select: none;
+}
+
+/* App Container Layout */
+#app-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Canvas Overlay */
+#particles-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 999;
+}
+
+/* Screen Transitions */
+.screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition-speed) ease-in-out;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+}
+
+.screen.active {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 20;
+}
+
+/* Common Modals & Overlays Styles (Shadow-based, no borders) */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(8px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition-speed) ease;
+    z-index: 100;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal-content {
+    background: linear-gradient(135deg, #12131a 0%, #090a0d 100%);
+    box-shadow: 0 10px 50px rgba(0, 0, 0, 0.8), var(--shadow-neon-gold);
+    border-radius: var(--border-radius-md);
+    padding: 30px;
+    width: 90%;
+    max-width: 500px;
+    position: relative;
+    transform: scale(0.9);
+    transition: transform var(--transition-speed) cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-overlay.active .modal-content {
+    transform: scale(1);
+}
+
+.text-center {
+    text-align: center;
+}
+
+/* ==========================================================================
+   1. AUDIO INITIALIZATION SCREEN
+   ========================================================================== */
+#audio-init-overlay {
+    z-index: 1000;
+    background-color: rgba(4, 4, 6, 0.95);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+#audio-init-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* ==========================================================================
+   2. MAIN MENU SCREEN (Rich shadows, no solid borders)
+   ========================================================================== */
+#menu-screen {
+    background: radial-gradient(circle at center, #181922 0%, #08080b 100%);
+    justify-content: space-between;
+    padding: 40px 20px;
+    align-items: center;
+}
+
+/* Background Atmospheric Elements */
+.menu-background-elements {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.light-beam {
+    position: absolute;
+    width: 250px;
+    height: 100%;
+    background: linear-gradient(to right, rgba(255, 51, 68, 0.03) 0%, rgba(255, 51, 68, 0) 70%);
+    transform: skewX(-30deg);
+    filter: blur(40px);
+}
+
+.lb-1 { left: 15%; top: 0; animation: hoverBeam 12s infinite alternate ease-in-out; }
+.lb-2 { right: 15%; top: 0; animation: hoverBeam 18s infinite alternate-reverse ease-in-out; }
+
+.neon-sign, .neon-sign-2 {
+    position: absolute;
+    font-family: var(--font-heading);
+    font-size: 3rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    opacity: 0.12;
+    transform: rotate(-10deg);
+}
+
+.neon-sign {
+    top: 15%;
+    left: 8%;
+    color: var(--accent-red);
+    text-shadow: var(--shadow-neon-red);
+    filter: blur(1px);
+}
+
+.neon-sign-2 {
+    bottom: 25%;
+    right: 8%;
+    color: var(--accent-cyan);
+    text-shadow: var(--shadow-neon-cyan);
+    filter: blur(1.5px);
+    transform: rotate(15deg);
+}
+
+/* Typography Details */
+.menu-header {
+    text-align: center;
+    z-index: 5;
+    margin-bottom: 20px;
+}
+
+.logo-title {
+    font-family: var(--font-heading);
+    font-size: 3.5rem;
+    font-weight: 900;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    background: linear-gradient(to bottom, #ffffff 30%, #e5c158 70%, #9a7620 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 15px rgba(229, 193, 88, 0.45));
+}
+
+.animate-glow {
+    animation: textPulse 4s infinite ease-in-out;
+}
+
+.subtitle {
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 4px;
+    color: var(--accent-red);
+    text-shadow: 0 0 8px rgba(255, 51, 68, 0.5);
+    margin-top: 5px;
+}
+
+.project-description {
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #f7d368;
+    text-shadow: 0 0 8px rgba(255, 51, 68, 0.5);
+    margin-top: 10px;
+}
+
+.glowing-divider {
+    height: 2px;
+    width: 80px;
+    margin: 15px auto;
+    background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+    box-shadow: 0 0 10px var(--accent-gold);
+}
+
+/* Mode Selection Cards (Rely on layered shadows/glows, no borders) */
+.menu-selection-container {
+    display: flex;
+    gap: 30px;
+    justify-content: center;
+    width: 100%;
+    max-width: 900px;
+    z-index: 5;
+    margin: 20px 0;
+}
+
+.mode-card {
+    flex: 1;
+    background: linear-gradient(135deg, #13141b 0%, #0b0c10 100%);
+    border-radius: var(--border-radius-md);
+    padding: 30px 25px;
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.4s ease;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+.mode-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: transparent;
+    transition: background-color var(--transition-speed) ease;
+}
+
+#mode-chinese-poker::before { background: var(--accent-red); }
+#mode-pairs::before { background: var(--accent-gold); }
+
+#mode-chinese-poker:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8), var(--shadow-neon-red);
+}
+
+#mode-pairs:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8), var(--shadow-neon-gold);
+}
+
+.mode-card-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.mode-badge {
+    align-self: flex-start;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    margin-bottom: 15px;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+#mode-chinese-poker .mode-badge { color: var(--accent-red); }
+#mode-pairs .mode-badge { color: var(--accent-gold); }
+
+.mode-title {
+    font-family: var(--font-heading);
+    font-size: 1.8rem;
+    margin-bottom: 12px;
+}
+
+#mode-chinese-poker .mode-title { text-shadow: 0 0 10px rgba(255, 51, 68, 0.2); }
+#mode-pairs .mode-title { text-shadow: 0 0 10px rgba(229, 193, 88, 0.2); }
+
+.mode-description {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-bottom: 20px;
+    flex-grow: 1;
+}
+
+.card-feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 25px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-light);
+}
+
+/* Menu Footer & Controls */
+.menu-footer {
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    z-index: 5;
+    background: rgba(18, 19, 27, 0.45);
+    backdrop-filter: blur(10px);
+    padding: 20px 25px;
+    border-radius: var(--border-radius-md);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.05), 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.player-profile-config {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.input-group {
+    flex: 1;
+    min-width: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.input-group label {
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+}
+
+.input-group input, .input-group select {
+    background-color: rgba(7, 8, 11, 0.7);
+    border: none;
+    border-radius: var(--border-radius-sm);
+    padding: 12px 16px;
+    color: var(--text-light);
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+    outline: none;
+    transition: box-shadow var(--transition-speed) ease;
+}
+
+.input-group input:focus, .input-group select:focus {
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5), 0 0 10px rgba(229, 193, 88, 0.3);
+}
+
+.control-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.audio-controls {
+    display: flex;
+    gap: 10px;
+}
+
+/* Button Styling (Glassmorphism & Neon Glows, no hard borders) */
+.casino-btn {
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    padding: 14px 28px;
+    border-radius: var(--border-radius-sm);
+    border: none;
+    cursor: pointer;
+    background-size: 200% auto;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    outline: none;
+}
+
+.btn-red {
+    background: linear-gradient(45deg, #8b0000 0%, #ff3344 50%, #8b0000 100%);
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+
+.btn-red:hover {
+    box-shadow: 0 6px 20px rgba(255, 51, 68, 0.3), var(--shadow-neon-red);
+    transform: translateY(-2px);
+    background-position: right center;
+}
+
+.btn-gold {
+    background: linear-gradient(45deg, #a67c1e 0%, #e5c158 50%, #a67c1e 100%);
+    color: #000;
+    font-weight: 900;
+}
+
+.btn-gold:hover {
+    box-shadow: 0 6px 20px rgba(229, 193, 88, 0.3), var(--shadow-neon-gold);
+    transform: translateY(-2px);
+    background-position: right center;
+}
+
+.btn-outline {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-light);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+.btn-outline:hover {
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 6px 20px rgba(255, 255, 255, 0.1), 0 0 10px rgba(255, 255, 255, 0.1);
+    transform: translateY(-2px);
+}
+
+.audio-toggle-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: none;
+    padding: 10px 16px;
+    border-radius: var(--border-radius-sm);
+    color: var(--text-muted);
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-speed) ease;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+
+.audio-toggle-btn.active {
+    color: var(--accent-gold);
+    background: rgba(229, 193, 88, 0.08);
+    box-shadow: var(--shadow-neon-gold);
+}
+
+.audio-toggle-btn:hover {
+    background: rgba(255,255,255,0.08);
+}
+
+/* ==========================================================================
+   3. GAMEPLAY SCREEN (Dimly lit felt table)
+   ========================================================================== */
+#game-screen {
+    position: relative;
+    background-color: var(--bg-darkest);
+}
+
+.casino-felt {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--felt-color);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+}
+
+.table-rings {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 85%;
+    height: 60%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 3px double rgba(229, 193, 88, 0.08);
+    pointer-events: none;
+    box-shadow: inset 0 0 60px rgba(0,0,0,0.5);
+    z-index: 1;
+}
+
+.table-felt-accent {
+    position: absolute;
+    top: 5%;
+    left: 10%;
+    right: 10%;
+    bottom: 35%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(255,255,255,0.03) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* HUD Header Bar */
+.game-hud-header {
+    height: 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+    background: linear-gradient(to bottom, rgba(7, 7, 9, 0.8) 0%, rgba(7, 7, 9, 0) 100%);
+    z-index: 30;
+}
+
+.hud-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: none;
+    padding: 8px 16px;
+    border-radius: var(--border-radius-sm);
+    color: var(--text-light);
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all var(--transition-speed) ease;
+}
+
+.hud-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.btn-glow-neon {
+    box-shadow: var(--shadow-neon-cyan);
+    color: var(--accent-cyan);
+    background: rgba(0, 240, 255, 0.05);
+}
+
+.btn-glow-neon:hover {
+    background: rgba(0, 240, 255, 0.12);
+    box-shadow: 0 0 20px var(--accent-cyan-glow);
+}
+
+.hud-game-mode-title {
+    font-family: var(--font-heading);
+    font-weight: 900;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    color: var(--accent-gold);
+    text-shadow: 0 0 10px rgba(229, 193, 88, 0.3);
+    margin-left: 15px;
+}
+
+.pot-display-container {
+    text-align: center;
+    background: rgba(0,0,0,0.6);
+    padding: 6px 20px;
+    border-radius: var(--border-radius-lg);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5), inset 0 1px 1px rgba(255,255,255,0.05);
+}
+
+.pot-label {
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    display: block;
+}
+
+.pot-chips-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+}
+
+.pot-value {
+    font-family: var(--font-body);
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--accent-gold);
+    text-shadow: var(--shadow-neon-gold);
+}
+
+.audio-controls-hud {
+    display: inline-flex;
+    gap: 8px;
+    margin-right: 15px;
+}
+
+.hud-icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255,255,255,0.04);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-speed) ease;
+}
+
+.hud-icon-btn.active {
+    color: var(--accent-gold);
+    background: rgba(229, 193, 88, 0.08);
+    box-shadow: var(--shadow-neon-gold);
+}
+
+/* Opponent Seats Layout */
+.opponents-container {
+    position: absolute;
+    top: 70px;
+    left: 0;
+    width: 100%;
+    height: 250px;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.opponent-avatar-card {
+    position: absolute;
+    width: 120px;
+    padding: 10px;
+    background: rgba(14, 15, 21, 0.85);
+    border-radius: var(--border-radius-md);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    pointer-events: auto;
+    transition: box-shadow var(--transition-speed) ease, transform var(--transition-speed) ease;
+}
+
+/* Pulsing neon state rings */
+.opponent-avatar-card .avatar-glow-ring {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--border-radius-md);
+    pointer-events: none;
+    transition: box-shadow var(--transition-speed) ease;
+    box-shadow: inset 0 0 10px rgba(255,255,255,0.05);
+}
+
+.opponent-avatar-card.active-turn {
+    transform: scale(1.05);
+}
+
+.opponent-avatar-card.active-turn .avatar-glow-ring {
+    box-shadow: 0 0 15px var(--accent-cyan-glow), inset 0 0 10px var(--accent-cyan-glow);
+    animation: neonCyanPulse 1.5s infinite alternate ease-in-out;
+}
+
+.opponent-avatar-card.thinking-turn .avatar-glow-ring {
+    box-shadow: 0 0 15px var(--accent-gold-glow), inset 0 0 10px var(--accent-gold-glow);
+    animation: neonGoldPulse 1.5s infinite alternate ease-in-out;
+}
+
+/* AI Thinking Progress Bar */
+.thinking-progress-bar {
+    width: 100%;
+    height: 4px;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.opponent-avatar-card.thinking-turn .thinking-progress-bar {
+    opacity: 1;
+}
+
+.progress-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-cyan), var(--accent-gold));
+    box-shadow: 0 0 5px var(--accent-cyan);
+    transition: width 0.1s linear;
+}
+
+.avatar-info {
+    width: 100%;
+}
+
+.ai-name {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--text-light);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ai-chips {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent-gold);
+    margin: 2px 0;
+}
+
+.ai-status {
+    font-size: 0.6rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+
+/* Opponent Seats Positioning */
+.seat-left { left: 4%; top: 40px; }
+.seat-top { left: 50%; top: 10px; transform: translateX(-50%); }
+.opponent-avatar-card.seat-top.active-turn { transform: translateX(-50%) scale(1.05); }
+.seat-right { right: 4%; top: 40px; }
+
+/* AI Card Slots Display */
+.ai-hand-display {
+    position: absolute;
+    top: 105%;
+    display: flex;
+    gap: 4px;
+    justify-content: center;
+    width: 150px;
+    height: 50px;
+    pointer-events: none;
+}
+
+.seat-left .ai-hand-display { left: 0; justify-content: flex-start; }
+.seat-top .ai-hand-display { left: 50%; transform: translateX(-50%); }
+.seat-right .ai-hand-display { right: 0; justify-content: flex-end; }
+
+.ai-card-back-mini {
+    width: 24px;
+    height: 35px;
+    border-radius: 3px;
+    background: linear-gradient(135deg, #7a000c 0%, #300003 100%);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+    border: 1px solid rgba(255,255,255,0.1);
+    position: relative;
+    transform: translateY(0);
+    transition: transform 0.2s ease;
+}
+
+/* Center Area: Shoe, Status Message, Stacks */
+.table-center-area {
+    flex-grow: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 2;
+}
+
+/* Dealer Shoe Wrapper */
+.dealer-shoe-wrapper {
+    position: absolute;
+    top: 25px;
+    right: 20%;
+    transform: translateX(50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.dealer-shoe {
+    width: 65px;
+    height: 40px;
+    background: linear-gradient(to right, #1a1a24, #0d0d12);
+    border-radius: 8px 4px 4px 8px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.8);
+    position: relative;
+    overflow: hidden;
+}
+
+.shoe-cards-stack {
+    position: absolute;
+    left: 5px;
+    top: 5px;
+    width: 45px;
+    height: 30px;
+    background: repeating-linear-gradient(90deg, #8b0000, #8b0000 2px, #fff 2px, #fff 4px);
+    border-radius: 4px;
+    opacity: 0.8;
+}
+
+.shoe-mouth {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 10px;
+    height: 100%;
+    background-color: #050507;
+    border-left: 2px solid var(--accent-gold);
+}
+
+.dealer-label {
+    font-size: 0.55rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    margin-top: 5px;
+}
+
+/* Table live status messages */
+.toast-message {
+    padding: 10px 25px;
+    background: rgba(10, 11, 15, 0.85);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.8), var(--shadow-neon-cyan);
+    border-radius: var(--border-radius-lg);
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--text-light);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-align: center;
+    max-width: 80%;
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    z-index: 10;
+}
+
+.toast-message.hidden {
+    opacity: 0;
+    transform: translateY(-10px);
+    pointer-events: none;
+}
+
+/* Chip stacks visualization in center */
+.pot-chips-visuals {
+    position: absolute;
+    top: 55%;
+    width: 200px;
+    height: 70px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.chip-stack {
+    position: relative;
+    width: 24px;
+    height: 60px;
+}
+
+.visual-chip {
+    position: absolute;
+    width: 24px;
+    height: 8px;
+    border-radius: 50%;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    background-size: cover;
+}
+
+.chip-red {
+    background: radial-gradient(circle at center, #ff4d4d 30%, #b30000 80%);
+    border: 1px dashed rgba(255,255,255,0.4);
+}
+
+.chip-gold {
+    background: radial-gradient(circle at center, #ffd700 30%, #b8860b 80%);
+    border: 1px dashed rgba(255,255,255,0.4);
+}
+
+.chip-blue {
+    background: radial-gradient(circle at center, #3399ff 30%, #0044cc 80%);
+    border: 1px dashed rgba(255,255,255,0.4);
+}
+
+/* ==========================================================================
+   4. CARD COMPONENT & INTERACTIONS
+   ========================================================================== */
+.card {
+    width: var(--card-width);
+    height: var(--card-height);
+    background-color: #fff;
+    border-radius: var(--border-radius-sm);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 6px;
+    color: #000;
+    transition: transform 0.25s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.25s ease, z-index 0s;
+    user-select: none;
+    transform-origin: bottom center;
+}
+
+.card-back {
+    background: linear-gradient(135deg, #8b0000 0%, #ff3344 50%, #4a0004 100%);
+    border: 3px solid #fff;
+    box-shadow: inset 0 0 10px rgba(0,0,0,0.5), 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+.card-back::after {
+    content: '♠♥♦♣';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.15);
+    letter-spacing: 1px;
+}
+
+/* Glowing outline & lift-up hover effect */
+.card:hover {
+    transform: translateY(-24px) scale(1.08) !important;
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.5), var(--shadow-neon-gold);
+    z-index: 100 !important;
+}
+
+.card.selected {
+    transform: translateY(-15px) !important;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4), var(--shadow-neon-cyan);
+    z-index: 90 !important;
+}
+
+/* Card Ranks & Suits styling */
+.card.red { color: var(--accent-red); }
+.card.black { color: #111; }
+
+.card-top-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+}
+
+.card-value {
+    font-family: var(--font-body);
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.card-suit {
+    font-size: 0.95rem;
+}
+
+.card-center-suit {
+    font-size: 2.2rem;
+    align-self: center;
+    line-height: 1;
+    margin-bottom: 5px;
+}
+
+.card-bottom-right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+    transform: rotate(180deg);
+}
+
+/* Selection Sort Animating States */
+.card.comparing {
+    box-shadow: 0 0 20px #e5c158, 0 0 40px #e5c158;
+    z-index: 110 !important;
+    animation: sortGlowYellow 0.6s infinite alternate ease-in-out;
+}
+
+.card.swapping {
+    box-shadow: 0 0 20px var(--accent-red), 0 0 40px var(--accent-red);
+    z-index: 120 !important;
+    animation: sortGlowRed 0.6s infinite alternate ease-in-out;
+}
+
+.card.sorted-highlight {
+    box-shadow: 0 0 20px var(--accent-cyan), 0 0 40px var(--accent-cyan);
+    z-index: 90 !important;
+    animation: sortGlowCyan 0.6s ease-out;
+}
+
+/* Fan layout container at bottom */
+.cards-fan-layout {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    height: 130px;
+    padding: 0 20px;
+    position: relative;
+    width: 100%;
+}
+
+.cards-fan-layout .card {
+    margin-left: -20px; /* Overlap cards */
+}
+
+.cards-fan-layout .card:first-child {
+    margin-left: 0;
+}
+
+/* ==========================================================================
+   5. PLAYER ZONE (Hands Slots & Controls)
+   ========================================================================== */
+.player-table-zone {
+    width: 100%;
+    background: linear-gradient(to top, #070709 0%, rgba(7, 7, 9, 0.9) 70%, rgba(7, 7, 9, 0) 100%);
+    padding: 15px 20px 25px 20px;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* Chinese Poker: 3 Hands slots */
+.poker-hand-slots-container {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    width: 100%;
+}
+
+.poker-slot-box {
+    flex: 1;
+    background-color: rgba(0, 0, 0, 0.5);
+    border-radius: var(--border-radius-md);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    min-height: 165px;
+    position: relative;
+    box-shadow: inset 0 3px 10px rgba(0,0,0,0.6);
+    transition: box-shadow var(--transition-speed) ease;
+}
+
+.poker-slot-box.dragover-active {
+    box-shadow: inset 0 3px 10px rgba(0,0,0,0.6), 0 0 12px var(--accent-cyan-glow);
+}
+
+.slot-label {
+    font-size: 0.65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    text-align: center;
+}
+
+.slot-cards-container {
+    display: flex;
+    gap: 5px;
+    justify-content: center;
+    align-items: center;
+    flex-grow: 1;
+    min-height: 116px;
+}
+
+.slot-cards-container .card {
+    transform: scale(0.9) !important;
+    margin: 0 !important;
+}
+
+.slot-cards-container .card:hover {
+    transform: scale(0.95) translateY(-8px) !important;
+}
+
+.hand-strength-badge {
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #12131a;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5), var(--shadow-neon-gold);
+    color: var(--accent-gold);
+    padding: 4px 12px;
+    border-radius: 10px;
+    font-size: 0.65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    white-space: nowrap;
+    letter-spacing: 0.5px;
+    pointer-events: none;
+}
+
+.poker-slot-box.foul-error {
+    box-shadow: inset 0 3px 10px rgba(0,0,0,0.6), 0 0 15px var(--accent-red);
+}
+
+.poker-slot-box.foul-error .hand-strength-badge {
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5), var(--shadow-neon-red);
+    color: var(--accent-red);
+}
+
+/* Pairs Player Points */
+.pairs-player-hud-container {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.pairs-points-badge {
+    background-color: rgba(0, 0, 0, 0.6);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4), var(--shadow-neon-cyan);
+    color: var(--text-light);
+    font-size: 0.95rem;
+    font-weight: 800;
+    padding: 8px 25px;
+    border-radius: var(--border-radius-lg);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.pairs-points-badge span {
+    color: var(--accent-cyan);
+}
+
+/* Selection Sort Loading Overlay */
+.player-deck-container {
+    position: relative;
+    width: 100%;
+}
+
+.hand-sorting-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(7, 8, 11, 0.85);
+    backdrop-filter: blur(2px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--accent-gold);
+    text-shadow: var(--shadow-neon-gold);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    border-radius: var(--border-radius-md);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 150;
+}
+
+.hand-sorting-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Player HUD Controls Panel */
+.player-controls-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(14, 15, 21, 0.8);
+    backdrop-filter: blur(10px);
+    padding: 12px 20px;
+    border-radius: var(--border-radius-md);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.05), 0 8px 25px rgba(0, 0, 0, 0.5);
+}
+
+.player-hud-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.player-hud-avatar {
+    width: 40px;
+    height: 40px;
+    background-color: rgba(255,255,255,0.06);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.player-hud-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.hud-username {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--text-light);
+}
+
+.hud-chips {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--accent-gold);
+}
+
+/* Action Controls button sizing */
+.action-buttons-group {
+    display: flex;
+    gap: 10px;
+}
+
+.control-btn {
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 12px 22px;
+    border-radius: var(--border-radius-sm);
+    border: none;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-light);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    transition: all var(--transition-speed) ease;
+    min-height: 44px;
+}
+
+.control-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateY(-1px);
+}
+
+.btn-accent-gold {
+    background: linear-gradient(135deg, #b8860b 0%, #e5c158 100%);
+    color: #000;
+    font-weight: 900;
+}
+
+.btn-accent-gold:hover {
+    box-shadow: var(--shadow-neon-gold);
+    background: linear-gradient(135deg, #d4af37 0%, #ffd700 100%);
+}
+
+.btn-submit-hand {
+    background: linear-gradient(135deg, #8b0000 0%, #ff3344 100%);
+    color: #fff;
+}
+
+.btn-submit-hand:hover {
+    box-shadow: var(--shadow-neon-red);
+    background: linear-gradient(135deg, #b30000 0%, #ff5566 100%);
+}
+
+.btn-red {
+    background: rgba(255, 51, 68, 0.15);
+    color: var(--accent-red);
+}
+
+.btn-red:hover {
+    background: rgba(255, 51, 68, 0.25);
+    box-shadow: var(--shadow-neon-red);
+}
+
+.btn-next-round {
+    background: linear-gradient(135deg, #0088cc 0%, #00f0ff 100%);
+    color: #000;
+    font-weight: 900;
+    animation: neonCyanPulse 1.5s infinite alternate ease-in-out;
+}
+
+.btn-next-round:hover {
+    box-shadow: var(--shadow-neon-cyan);
+}
+
+/* ==========================================================================
+   6. COMBINATION CHART & INFO SLIDEOUTS
+   ========================================================================== */
+.combo-guide-panel {
+    position: absolute;
+    top: 60px;
+    right: -280px; /* Start closed */
+    width: 280px;
+    height: calc(100% - 300px);
+    background: rgba(10, 11, 15, 0.95);
+    backdrop-filter: blur(10px);
+    box-shadow: -5px 0 25px rgba(0, 0, 0, 0.7);
+    transition: right var(--transition-speed) cubic-bezier(0.25, 1, 0.5, 1);
+    z-index: 25;
+    display: flex;
+    flex-direction: row;
+}
+
+.combo-guide-panel.active {
+    right: 0;
+}
+
+.guide-toggle-tab {
+    position: absolute;
+    left: -44px;
+    top: 50%;
+    transform: translateY(-50%) rotate(-90deg);
+    transform-origin: center center;
+    background-color: rgba(10, 11, 15, 0.95);
+    border: none;
+    color: var(--accent-gold);
+    font-family: var(--font-body);
+    font-weight: 800;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 8px 16px;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    box-shadow: -4px -4px 10px rgba(0, 0, 0, 0.4);
+    white-space: nowrap;
+}
+
+.guide-content {
+    flex-grow: 1;
+    padding: 20px;
+    overflow-y: auto;
+    font-size: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.guide-content h3 {
+    font-family: var(--font-heading);
+    color: var(--accent-gold);
+    letter-spacing: 1px;
+    border-bottom: 1px solid rgba(229,193,88,0.2);
+    padding-bottom: 6px;
+}
+
+.guide-content ol {
+    padding-left: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.guide-content ol li strong {
+    color: var(--text-light);
+}
+
+.guide-note {
+    background-color: rgba(255,255,255,0.03);
+    padding: 10px;
+    border-radius: var(--border-radius-sm);
+    color: var(--text-muted);
+    line-height: 1.4;
+}
+
+.guide-note strong {
+    color: var(--accent-red);
+}
+
+/* Pairs Info Panel (static overlay) */
+.pairs-info-panel {
+    position: absolute;
+    top: 75px;
+    left: 20px;
+    width: 250px;
+    padding: 15px;
+    background: rgba(10, 11, 15, 0.7);
+    border-radius: var(--border-radius-md);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    font-size: 0.7rem;
+    line-height: 1.4;
+    color: var(--text-muted);
+    z-index: 4;
+    margin-top: 200px;
+}
+
+.pairs-info-panel h3 {
+    color: var(--accent-cyan);
+    margin-bottom: 6px;
+    font-family: var(--font-heading);
+    letter-spacing: 1px;
+}
+
+.pairs-info-panel p {
+    margin-bottom: 8px;
+}
+
+/* ==========================================================================
+   7. DIAGNOSTICS & AUTOMATED TESTING SCREEN
+   ========================================================================== */
+.diagnostics-content {
+    max-width: 600px;
+    width: 95%;
+}
+
+.diagnostics-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.diagnostics-header h2 {
+    font-family: var(--font-heading);
+    color: var(--accent-cyan);
+    letter-spacing: 1px;
+    font-size: 1.4rem;
+}
+
+.close-modal-btn {
+    background: transparent;
+    border: none;
+    font-size: 2rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    line-height: 1;
+}
+
+.close-modal-btn:hover {
+    color: var(--accent-red);
+}
+
+.diagnostics-controls {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.diagnostics-controls .casino-btn {
+    flex: 1;
+    padding: 10px 15px;
+    font-size: 0.75rem;
+}
+
+.diagnostics-status-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 15px;
+}
+
+.diagnostics-status-row span {
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+}
+
+.badge-off { background-color: rgba(255, 51, 68, 0.15); color: var(--accent-red); box-shadow: var(--shadow-neon-red); }
+.badge-on { background-color: rgba(0, 240, 255, 0.15); color: var(--accent-cyan); box-shadow: var(--shadow-neon-cyan); }
+.badge-neutral { background-color: rgba(255,255,255,0.06); color: var(--text-muted); }
+.badge-pass { background-color: rgba(34, 197, 94, 0.15); color: #22c55e; box-shadow: 0 0 10px rgba(34, 197, 94, 0.3); }
+.badge-fail { background-color: rgba(239, 68, 68, 0.15); color: #ef4444; box-shadow: 0 0 10px rgba(239, 68, 68, 0.3); }
+
+.diagnostics-log-container {
+    background-color: #050608;
+    border-radius: var(--border-radius-sm);
+    padding: 15px;
+    height: 250px;
+    overflow-y: auto;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    box-shadow: inset 0 3px 8px rgba(0,0,0,0.8);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.log-line {
+    border-bottom: 1px solid rgba(255,255,255,0.02);
+    padding-bottom: 4px;
+}
+
+.log-line.system-msg { color: var(--text-muted); }
+.log-line.test-header { color: var(--accent-gold); font-weight: bold; margin-top: 5px; }
+.log-line.test-pass { color: #22c55e; }
+.log-line.test-fail { color: #ef4444; font-weight: bold; }
+.log-line.simulation-step { color: var(--accent-cyan); }
+
+/* ==========================================================================
+   8. SHOWDOWN & RESULTS OVERLAY
+   ========================================================================== */
+.showdown-content {
+    max-width: 650px;
+    width: 95%;
+    text-align: center;
+    background: linear-gradient(135deg, #161722 0%, #0a0a0f 100%);
+}
+
+.showdown-title-main {
+    font-family: var(--font-heading);
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: var(--accent-gold);
+    text-shadow: var(--shadow-neon-gold);
+    letter-spacing: 4px;
+}
+
+.showdown-results-body {
+    margin: 25px 0;
+    max-height: 350px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* Showdown comparison rows */
+.showdown-player-row {
+    background-color: rgba(0, 0, 0, 0.4);
+    border-radius: var(--border-radius-md);
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: inset 0 1px 2px rgba(255,255,255,0.02);
+}
+
+.showdown-player-row.winner-row {
+    box-shadow: 0 0 12px var(--accent-gold-glow), inset 0 0 5px var(--accent-gold-glow);
+    background-color: rgba(229, 193, 88, 0.03);
+}
+
+.showdown-player-row.foul-row {
+    box-shadow: 0 0 12px var(--accent-red-glow), inset 0 0 5px var(--accent-red-glow);
+    background-color: rgba(255, 51, 68, 0.03);
+}
+
+.showdown-row-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+}
+
+.showdown-row-name {
+    font-size: 1rem;
+    color: var(--text-light);
+}
+
+.showdown-player-row.winner-row .showdown-row-name {
+    color: var(--accent-gold);
+}
+
+.showdown-row-outcome {
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border-radius: 4px;
+}
+
+.outcome-win { background-color: rgba(34, 197, 94, 0.15); color: #22c55e; }
+.outcome-lose { background-color: rgba(255, 255, 255, 0.04); color: var(--text-muted); }
+.outcome-foul { background-color: rgba(255, 51, 68, 0.15); color: var(--accent-red); }
+
+/* Hands grid for Chinese Poker showdown */
+.showdown-hands-grid {
+    display: flex;
+    gap: 10px;
+}
+
+.showdown-subhand {
+    flex: 1;
+    background-color: rgba(0,0,0,0.3);
+    border-radius: var(--border-radius-sm);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.showdown-subhand-title {
+    font-size: 0.6rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.showdown-subhand-cards {
+    display: flex;
+    gap: 3px;
+    justify-content: center;
+}
+
+.showdown-subhand-cards .card {
+    width: 25px;
+    height: 36px;
+    font-size: 0.35rem;
+    padding: 2px;
+    border-radius: 2px;
+    pointer-events: none;
+    transform: none !important;
+}
+
+.showdown-subhand-cards .card-center-suit {
+    font-size: 0.7rem;
+    margin-bottom: 0;
+}
+
+.showdown-subhand-cards .card-value {
+    font-size: 0.45rem;
+}
+
+.showdown-subhand-cards .card-suit {
+    font-size: 0.35rem;
+}
+
+.showdown-subhand-strength {
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--accent-gold);
+}
+
+.showdown-score-change {
+    font-size: 0.95rem;
+    font-weight: 800;
+    align-self: center;
+}
+
+.score-plus { color: #22c55e; }
+.score-minus { color: var(--accent-red); }
+
+/* Showdown actions footer */
+.showdown-actions {
+    margin-top: 10px;
+}
+
+/* Helper Class Utilities */
+.hidden {
+    display: none !important;
+}
+
+/* ==========================================================================
+   9. RESPONSIVE MEDIA QUERIES (Mobile, Tablet, Desktop)
+   ========================================================================== */
+
+/* 1. Large Desktops & Widescreens */
+@media (min-width: 1200px) {
+    :root {
+        --card-width: 88px;
+        --card-height: 128px;
+    }
+}
+
+/* 2. Tablets / iPads (Portrait & Landscape) */
+@media (max-width: 1024px) {
+    :root {
+        --card-width: 70px;
+        --card-height: 102px;
+    }
+    
+    .logo-title {
+        font-size: 2.8rem;
+    }
+    
+    .menu-selection-container {
+        padding: 0 20px;
+        gap: 20px;
+    }
+    
+    .seat-left { left: 2%; top: 60px; }
+    .seat-right { right: 2%; top: 60px; }
+    
+    .dealer-shoe-wrapper {
+        right: 15%;
+    }
+}
+
+/* 3. Small Mobile Devices (Portrait, Width < 768px) */
+@media (max-width: 768px) {
+    :root {
+        --card-width: 52px;
+        --card-height: 75px;
+    }
+    
+    #menu-screen {
+        justify-content: flex-start;
+        gap: 20px;
+        padding: 25px 15px;
+        overflow-y: auto;
+    }
+    
+    .logo-title {
+        font-size: 2.2rem;
+        letter-spacing: 3px;
+    }
+    
+    .subtitle {
+        font-size: 0.7rem;
+        letter-spacing: 2px;
+    }
+    
+    .menu-selection-container {
+        flex-direction: column;
+        gap: 15px;
+        margin: 10px 0;
+    }
+    
+    .mode-card {
+        padding: 15px 20px;
+    }
+    
+    .mode-title {
+        font-size: 1.3rem;
+        margin-bottom: 6px;
+    }
+    
+    .mode-description {
+        font-size: 0.75rem;
+        margin-bottom: 12px;
+    }
+    
+    .card-feature-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px 12px;
+        margin-bottom: 15px;
+    }
+    
+    .casino-btn {
+        padding: 10px 20px;
+        font-size: 0.75rem;
+    }
+    
+    .menu-footer {
+        padding: 15px;
+    }
+    
+    .player-profile-config {
+        flex-direction: column;
+        gap: 12px;
+    }
+    
+    .input-group {
+        min-width: 100%;
+    }
+    
+    .control-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .audio-controls {
+        justify-content: space-between;
+    }
+    
+    /* Gameplay adjustments for Mobile */
+    .game-hud-header {
+        padding: 0 10px;
+        height: 50px;
+    }
+    
+    .hud-game-mode-title {
+        display: none;
+    }
+    
+    .pot-display-container {
+        padding: 4px 12px;
+    }
+    
+    .pot-value {
+        font-size: 0.95rem;
+    }
+    
+    .opponents-container {
+        height: 180px;
+    }
+    
+    .opponent-avatar-card {
+        width: 80px;
+        padding: 6px;
+        border-radius: var(--border-radius-sm);
+    }
+    
+    .seat-left { left: 10px; top: 10px; }
+    .seat-right { right: 10px; top: 10px; }
+    .seat-top { top: 10px; }
+    
+    .ai-name { font-size: 0.65rem; }
+    .ai-chips { font-size: 0.6rem; }
+    .ai-status { font-size: 0.55rem; }
+    
+    .ai-hand-display {
+        width: 100px;
+        height: 35px;
+    }
+    
+    .ai-card-back-mini {
+        width: 15px;
+        height: 22px;
+    }
+    
+    .dealer-shoe-wrapper {
+        top: 100px;
+        right: 10px;
+        transform: none;
+    }
+    
+    .dealer-shoe {
+        width: 45px;
+        height: 30px;
+    }
+    
+    .shoe-cards-stack {
+        width: 30px;
+        height: 20px;
+    }
+    
+    .toast-message {
+        font-size: 0.75rem;
+        padding: 6px 15px;
+        top: 110px;
+    }
+    
+    .pot-chips-visuals {
+        top: 60%;
+    }
+    
+    .pairs-info-panel {
+        top: 140px;
+        left: 10px;
+        right: 10px;
+        width: auto;
+        padding: 10px;
+        font-size: 0.65rem;
+    }
+    
+    .combo-guide-panel {
+        top: 50px;
+        height: calc(100% - 220px);
+    }
+    
+    .player-table-zone {
+        padding: 10px 10px 15px 10px;
+        gap: 10px;
+    }
+    
+    .poker-hand-slots-container {
+        gap: 6px;
+    }
+    
+    .poker-slot-box {
+        min-height: 115px;
+        padding: 6px;
+    }
+    
+    .slot-label {
+        font-size: 0.5rem;
+        margin-bottom: 4px;
+    }
+    
+    .slot-cards-container {
+        min-height: 75px;
+    }
+    
+    .hand-strength-badge {
+        font-size: 0.5rem;
+        padding: 2px 6px;
+    }
+    
+    .cards-fan-layout {
+        height: 90px;
+        padding: 0 10px;
+    }
+    
+    .cards-fan-layout .card {
+        margin-left: -25px; /* Increase overlap on mobile */
+    }
+    
+    .card-value {
+        font-size: 0.75rem;
+    }
+    
+    .card-suit {
+        font-size: 0.65rem;
+    }
+    
+    .card-center-suit {
+        font-size: 1.4rem;
+    }
+    
+    .player-controls-container {
+        padding: 8px 12px;
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .player-hud-profile {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .action-buttons-group {
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    
+    .control-btn {
+        flex: 1;
+        min-width: 80px;
+        padding: 8px 12px;
+        font-size: 0.65rem;
+        min-height: 44px; /* Maintain touch target accessibility size */
+    }
+    
+    .showdown-hands-grid {
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .showdown-subhand {
+        padding: 6px;
+        flex-direction: row;
+        justify-content: space-between;
+    }
+    
+    .showdown-subhand-cards {
+        order: 2;
+    }
+}
+
+/* Extra small screens landscape orientation layout fixes */
+@media (max-height: 500px) and (orientation: landscape) {
+    #menu-screen {
+        overflow-y: auto;
+        padding: 15px;
+        gap: 15px;
+    }
+    
+    .menu-selection-container {
+        flex-direction: row;
+    }
+    
+    .opponents-container {
+        height: 120px;
+    }
+    
+    .seat-left, .seat-right, .seat-top {
+        top: 5px;
+    }
+    
+    .dealer-shoe-wrapper {
+        top: 5px;
+    }
+    
+    .player-table-zone {
+        padding-bottom: 5px;
+    }
+}
+
+/* ==========================================================================
+   10. ANIMATION SEQUENCES DEFINITIONS
+   ========================================================================== */
+@keyframes hoverBeam {
+    0% { transform: skewX(-30deg) translateX(-10%); }
+    100% { transform: skewX(-30deg) translateX(10%); }
+}
+
+@keyframes textPulse {
+    0%, 100% { filter: drop-shadow(0 0 12px rgba(229, 193, 88, 0.4)); }
+    50% { filter: drop-shadow(0 0 22px rgba(229, 193, 88, 0.75)); }
+}
+
+@keyframes neonCyanPulse {
+    0% { box-shadow: 0 0 10px rgba(0, 240, 255, 0.2), inset 0 0 5px rgba(0, 240, 255, 0.1); }
+    100% { box-shadow: 0 0 25px rgba(0, 240, 255, 0.6), inset 0 0 15px rgba(0, 240, 255, 0.3); }
+}
+
+@keyframes neonGoldPulse {
+    0% { box-shadow: 0 0 10px rgba(229, 193, 88, 0.2), inset 0 0 5px rgba(229, 193, 88, 0.1); }
+    100% { box-shadow: 0 0 25px rgba(229, 193, 88, 0.6), inset 0 0 15px rgba(229, 193, 88, 0.3); }
+}
+
+@keyframes sortGlowYellow {
+    0% { box-shadow: 0 0 10px #e5c158; }
+    100% { box-shadow: 0 0 30px #e5c158, 0 0 10px #e5c158; }
+}
+
+@keyframes sortGlowRed {
+    0% { box-shadow: 0 0 10px var(--accent-red); }
+    100% { box-shadow: 0 0 30px var(--accent-red), 0 0 10px var(--accent-red); }
+}
+
+@keyframes sortGlowCyan {
+    0% { box-shadow: 0 0 10px var(--accent-cyan); }
+    50% { box-shadow: 0 0 30px var(--accent-cyan), 0 0 10px var(--accent-cyan); }
+    100% { box-shadow: 0 4px 10px rgba(0,0,0,0.4); }
+}

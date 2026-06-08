@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Velour Royale - High-end cinematic casino card game playing Chinese Poker and Pairs. Featuring realistic animations, selection sort visualizer, and synthesized lounge music.">
+    <title>Velour Royale – Chinese Poker & Pairs</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="shortcut icon" href="favicon.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app-container">
+        <!-- Background Canvas for Particles & Win Flair -->
+        <canvas id="particles-canvas"></canvas>
+
+        <!-- Ambient Casino Audio Init Overlay (Required due to browser autoplay policies) -->
+        <div id="audio-init-overlay" class="modal-overlay">
+            <div class="modal-content text-center">
+                <h1 class="logo-title">Velour Royale</h1>
+                <p class="subtitle">ENTER THE HIGH-ROLLER SUITE</p>
+                <p class="project-description">This game is submitted to Mr. Gersom Baradi as a finals project in DCIT25 - Data Structures and Algorithms.</p>
+                <div class="glowing-divider"></div>
+                <button id="btn-enter-casino" class="casino-btn btn-gold">Enter Casino</button>
+            </div>
+        </div>
+
+        <!-- MAIN MENU SCREEN -->
+        <div id="menu-screen" class="screen active">
+            <div class="menu-background-elements">
+                <div class="light-beam lb-1"></div>
+                <div class="light-beam lb-2"></div>
+                <div class="neon-sign">Slots</div>
+                <div class="neon-sign-2">Roulette</div>
+            </div>
+            
+            <header class="menu-header">
+                <h1 class="logo-title animate-glow">Velour Royale</h1>
+                <p class="subtitle">CHINESE POKER & PAIRS</p>
+            </header>
+
+            <!-- Settings & Diagnostics Panel -->
+            <div class="menu-footer">
+                <div class="player-profile-config">
+                    <div class="input-group">
+                        <label for="player-name-input">Player Name:</label>
+                        <input type="text" id="player-name-input" value="High Roller" maxlength="12">
+                    </div>
+                    <div class="input-group">
+                        <label for="player-chips-input">Starting Chips:</label>
+                        <select id="player-chips-input">
+                            <option value="1000">$1,000</option>
+                            <option value="5000" selected>$5,000</option>
+                            <option value="10000">$10,000</option>
+                            <option value="50000">$50,000</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-selection-container">
+                <!-- Chinese Poker Mode Card -->
+                <div class="mode-card" id="mode-chinese-poker">
+                    <div class="mode-card-glow"></div>
+                    <div class="mode-card-content">
+                        <div class="mode-badge">Classic Strategy</div>
+                        <h2 class="mode-title">Chinese Poker</h2>
+                        <p class="mode-description">Arrange 13 cards into three distinct hands (Front, Middle, Back). Back hand must be the strongest! Defeat the table and claim the pot.</p>
+                        <div class="card-feature-list">
+                            <span>✦ 13-Card Layout</span>
+                            <span>✦ Tactical Hands Assignment</span>
+                            <span>✦ Selection Sort Visualizer</span>
+                        </div>
+                        <button class="casino-btn btn-red select-mode-btn" data-mode="poker">Play Poker</button>
+                    </div>
+                </div>
+
+                <!-- Pairs Mode Card -->
+                <div class="mode-card" id="mode-pairs">
+                    <div class="mode-card-glow"></div>
+                    <div class="mode-card-content">
+                        <div class="mode-badge">Push Your Luck</div>
+                        <h2 class="mode-title">Pairs</h2>
+                        <p class="mode-description">A fast-paced casino variant. Draw cards from the 1-10 triangular deck. Don't get a pair, or you bust! Fold early to minimize penalty points.</p>
+                        <div class="card-feature-list">
+                            <span>✦ Triangular 55-Card Deck</span>
+                            <span>✦ Push-Your-Luck Tension</span>
+                            <span>✦ High-Stakes Pot Splits</span>
+                        </div>
+                        <button class="casino-btn btn-gold select-mode-btn" data-mode="pairs">Play Pairs</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings & Diagnostics Panel -->
+            <footer class="menu-footer">
+                <div class="control-row">
+                    <button id="btn-open-diagnostics" class="casino-btn btn-outline">Diagnostics & Autoplay</button>
+                    <div class="audio-controls">
+                        <button id="btn-toggle-music-menu" class="audio-toggle-btn active" title="Toggle Music">
+                            <span class="icon">🎵</span> Music: <span class="status">ON</span>
+                        </button>
+                        <button id="btn-toggle-sfx-menu" class="audio-toggle-btn active" title="Toggle SFX">
+                            <span class="icon">🔊</span> SFX: <span class="status">ON</span>
+                        </button>
+                    </div>
+                </div>
+            </footer>
+        </div>
+
+        <!-- GAMEPLAY SCREEN -->
+        <div id="game-screen" class="screen">
+            <!-- Casino Room/Felt Table -->
+            <div class="casino-felt">
+                <div class="table-rings"></div>
+                <div class="table-felt-accent"></div>
+                
+                <!-- HUD: Header Bar -->
+                <div class="game-hud-header">
+                    <div class="hud-left">
+                        <button id="btn-back-to-menu" class="hud-btn">‹ Exit</button>
+                        <span class="hud-game-mode-title" id="hud-mode-display">CHINESE POKER</span>
+                    </div>
+                    <div class="hud-center">
+                        <div class="pot-display-container">
+                            <span class="pot-label">ROUND POT</span>
+                            <div class="pot-chips-wrapper">
+                                <span class="pot-chips-icon">🪙</span>
+                                <span id="pot-amount" class="pot-value">$0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hud-right">
+                        <div class="audio-controls-hud">
+                            <button id="btn-hud-music" class="hud-icon-btn active" title="Toggle Music">🎵</button>
+                            <button id="btn-hud-sfx" class="hud-icon-btn active" title="Toggle SFX">🔊</button>
+                        </div>
+                        <button id="btn-hud-diagnostics" class="hud-btn btn-glow-neon">Diagnostics</button>
+                    </div>
+                </div>
+
+                <!-- AI OPPONENTS LAYOUT -->
+                <div class="opponents-container">
+                    <!-- Opponent Left (Seat 1) -->
+                    <div class="opponent-avatar-card seat-left" id="ai-seat-1">
+                        <div class="avatar-glow-ring"></div>
+                        <div class="thinking-progress-bar"><div class="progress-fill"></div></div>
+                        <div class="avatar-info">
+                            <div class="ai-name">Lady Luck</div>
+                            <div class="ai-chips">$5,000</div>
+                            <div class="ai-status">Waiting...</div>
+                        </div>
+                        <!-- Mini Hand Representation -->
+                        <div class="ai-hand-display" id="ai-hand-1"></div>
+                    </div>
+
+                    <!-- Opponent Top (Seat 2) -->
+                    <div class="opponent-avatar-card seat-top" id="ai-seat-2">
+                        <div class="avatar-glow-ring"></div>
+                        <div class="thinking-progress-bar"><div class="progress-fill"></div></div>
+                        <div class="avatar-info">
+                            <div class="ai-name">The Baron</div>
+                            <div class="ai-chips">$5,000</div>
+                            <div class="ai-status">Waiting...</div>
+                        </div>
+                        <!-- Mini Hand Representation -->
+                        <div class="ai-hand-display" id="ai-hand-2"></div>
+                    </div>
+
+                    <!-- Opponent Right (Seat 3) -->
+                    <div class="opponent-avatar-card seat-right" id="ai-seat-3">
+                        <div class="avatar-glow-ring"></div>
+                        <div class="thinking-progress-bar"><div class="progress-fill"></div></div>
+                        <div class="avatar-info">
+                            <div class="ai-name">Neon Viper</div>
+                            <div class="ai-chips">$5,000</div>
+                            <div class="ai-status">Waiting...</div>
+                        </div>
+                        <!-- Mini Hand Representation -->
+                        <div class="ai-hand-display" id="ai-hand-3"></div>
+                    </div>
+                </div>
+
+                <!-- CENTER TABLE LAYOUT -->
+                <div class="table-center-area">
+                    <!-- Dealer Deck & Action Log -->
+                    <div class="dealer-shoe-wrapper">
+                        <div class="dealer-shoe" id="card-deck-shoe">
+                            <div class="shoe-cards-stack"></div>
+                            <div class="shoe-mouth"></div>
+                        </div>
+                        <div class="dealer-label">DEALER</div>
+                    </div>
+
+                    <!-- Table Live Message Display -->
+                    <div id="table-status-toast" class="toast-message">Place your bets!</div>
+
+                    <!-- Visual Stacks of Chips in the Pot -->
+                    <div id="pot-chips-visuals" class="pot-chips-visuals">
+                        <!-- Placed dynamically via JS -->
+                    </div>
+                </div>
+
+                <!-- Combination Guide button & sliding panel for Chinese Poker -->
+                <div id="combo-guide-panel" class="combo-guide-panel">
+                    <button id="btn-toggle-guide" class="guide-toggle-tab">Combination Guide 🛈</button>
+                    <div class="guide-content">
+                        <h3>Poker Hand Strengths</h3>
+                        <ol>
+                            <li><strong>Royal Flush</strong>: A, K, Q, J, 10 of same suit</li>
+                            <li><strong>Straight Flush</strong>: Five consecutive suited cards</li>
+                            <li><strong>Four of a Kind</strong>: Four cards of same rank</li>
+                            <li><strong>Full House</strong>: Three of a kind + a pair</li>
+                            <li><strong>Flush</strong>: Any five cards of same suit</li>
+                            <li><strong>Straight</strong>: Five cards in sequence</li>
+                            <li><strong>Three of a Kind</strong>: Three cards of same rank</li>
+                            <li><strong>Two Pair</strong>: Two different pairs</li>
+                            <li><strong>Pair</strong>: Two cards of same rank</li>
+                            <li><strong>High Card</strong>: Highest rank card</li>
+                        </ol>
+                        <div class="guide-note">
+                            <strong>Chinese Poker Hand Constraints:</strong><br>
+                            Back Hand (5 cards) ≥ Middle Hand (5 cards) ≥ Front Hand (3 cards).<br>
+                            <em>Failing this rule triggers a 'FOUL' (automatic loss).</em>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pairs Mode Info Panel -->
+                <div id="pairs-info-panel" class="pairs-info-panel hidden">
+                    <h3>Pairs Rules</h3>
+                    <p>Triangular Deck (55 cards): One 1, two 2s, three 3s... ten 10s.</p>
+                    <p>Draw cards trying NOT to get a pair. First player to pair/bust gets points equal to the card rank. Fold early to take the lowest card on board as points. Play ends when someone reaches target score (16 points). Lowest score wins!</p>
+                </div>
+
+                <!-- PLAYER ZONE (BOTTOM HUD & HANDS) -->
+                <div class="player-table-zone">
+                    
+                    <!-- Chinese Poker Layout: Split Hands Slots -->
+                    <div id="poker-hand-slots" class="poker-hand-slots-container hidden">
+                        <!-- Front Hand Slot (3 Cards) -->
+                        <div class="poker-slot-box" id="slot-front" data-hand-type="front">
+                            <span class="slot-label">Front Hand (3 Cards)</span>
+                            <div class="slot-cards-container" id="cards-front"></div>
+                            <div class="hand-strength-badge" id="strength-front">-</div>
+                        </div>
+
+                        <!-- Middle Hand Slot (5 Cards) -->
+                        <div class="poker-slot-box" id="slot-middle" data-hand-type="middle">
+                            <span class="slot-label">Middle Hand (5 Cards)</span>
+                            <div class="slot-cards-container" id="cards-middle"></div>
+                            <div class="hand-strength-badge" id="strength-middle">-</div>
+                        </div>
+
+                        <!-- Back Hand Slot (5 Cards) -->
+                        <div class="poker-slot-box" id="slot-back" data-hand-type="back">
+                            <span class="slot-label">Back Hand (5 Cards)</span>
+                            <div class="slot-cards-container" id="cards-back"></div>
+                            <div class="hand-strength-badge" id="strength-back">-</div>
+                        </div>
+                    </div>
+
+                    <!-- Pairs Player State -->
+                    <div id="pairs-player-hud" class="pairs-player-hud-container hidden">
+                        <div class="pairs-points-badge">
+                            Points: <span id="pairs-player-score">0</span> / 16
+                        </div>
+                    </div>
+
+                    <!-- Player Active Hand Cards (Dealt cards go here) -->
+                    <div class="player-deck-container">
+                        <div class="hand-sorting-overlay" id="sorting-overlay-screen">Sorting...</div>
+                        <div id="player-hand-cards" class="cards-fan-layout">
+                            <!-- Cards inserted here dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Player Controls Panel -->
+                    <div class="player-controls-container">
+                        <div class="player-hud-profile">
+                            <div class="player-hud-avatar">👤</div>
+                            <div class="player-hud-details">
+                                <span id="player-hud-name" class="hud-username">High Roller</span>
+                                <span id="player-hud-chips" class="hud-chips">$5,000</span>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="action-buttons-group">
+                            <!-- Poker Actions -->
+                            <button id="btn-poker-autosort" class="control-btn btn-poker">Auto Sort</button>
+                            <button id="btn-poker-selectionsort" class="control-btn btn-poker btn-accent-gold">Selection Sort</button>
+                            <button id="btn-poker-reset" class="control-btn btn-poker">Reset Slots</button>
+                            <button id="btn-poker-submit" class="control-btn btn-poker btn-submit-hand">Submit Hands</button>
+
+                            <!-- Pairs Actions -->
+                            <button id="btn-pairs-hit" class="control-btn btn-pairs btn-accent-gold hidden">Hit (Draw)</button>
+                            <button id="btn-pairs-fold" class="control-btn btn-pairs btn-red hidden">Fold (Forfeit)</button>
+                            
+                            <!-- General Round Reset -->
+                            <button id="btn-next-round" class="control-btn btn-next-round hidden">Next Round</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- DIAGNOSTICS & AUTOPLAY MODAL -->
+        <div id="diagnostics-modal" class="modal-overlay">
+            <div class="modal-content diagnostics-content">
+                <div class="diagnostics-header">
+                    <h2>Diagnostics & Automated Testing</h2>
+                    <button id="btn-close-diagnostics" class="close-modal-btn">×</button>
+                </div>
+                
+                <div class="diagnostics-controls">
+                    <button id="btn-run-tests" class="casino-btn btn-red">Run Unit Tests</button>
+                    <button id="btn-toggle-autoplay" class="casino-btn btn-gold">Enable Autoplay Demo</button>
+                </div>
+
+                <div class="diagnostics-status-row">
+                    <div>Autoplay Status: <span id="autoplay-status-indicator" class="badge-off">OFF</span></div>
+                    <div>Test Results: <span id="test-results-summary" class="badge-neutral">NOT RUN</span></div>
+                </div>
+
+                <div class="diagnostics-log-container" id="diagnostics-log-box">
+                    <div class="log-line system-msg">Diagnostics initialized. Ready to execute unit test suite or autoplay simulation.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SHOWDOWN OVERLAY MODAL (Round results summary) -->
+        <div id="showdown-modal" class="modal-overlay">
+            <div class="modal-content showdown-content">
+                <h2 id="showdown-title" class="showdown-title-main">SHOWDOWN</h2>
+                <div class="glowing-divider"></div>
+                
+                <!-- Detailed showdown scores / comparisons table -->
+                <div id="showdown-results-body" class="showdown-results-body">
+                    <!-- Dynamically populated -->
+                </div>
+
+                <div class="showdown-actions">
+                    <button id="btn-close-showdown" class="casino-btn btn-gold">Back to Table</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JavaScript Game Files -->
+    <script src="sound.js"></script>
+    <script src="particles.js"></script>
+    <script src="poker.js"></script>
+    <script src="pairs.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
