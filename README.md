@@ -32,12 +32,14 @@ A simple **web-based card game** inspired by Chinese Poker, focusing on the **Pa
 ### Prerequisites
 - Any modern web browser (Chrome, Firefox, Edge, Safari).
 
+---
+
 ### Installation
 1. Clone the repository:  
-   git clone https://github.com/dev-rookj/chinese-poker-pairs.git  
+   ```git clone https://github.com/dev-rookj/chinese-poker-pairs.git```
 
 2. Navigate into the project folder:  
-   cd chinese-poker-pairs  
+   ```cd chinese-poker-pairs```
 
 3. Open `index.html` in your browser.
 
